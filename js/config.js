@@ -52,4 +52,17 @@ export const NYRI_BIG_EVENT_TARGET_PCT = -19;
 export const NYRI_BIG_EVENT_CONTINUE_TARGET_PCT = -19;
 export const NYRI_BIG_EVENT_NON_CONTINUE_TARGET_PCT = -40;
 
+/* Master Pricing Rules (Separate Tab) */
+export const MASTER_CONTINUE_BAU_PCT = 5;
+export const MASTER_CONTINUE_EVENT_PCT = -10;
+export const MASTER_CONTINUE_BIG_EVENT_PCT = -17;
+
+export const MASTER_NON_CONTINUE_BAU_PCT = -20;
+export const MASTER_NON_CONTINUE_EVENT_PCT = -30;
+export const MASTER_NON_CONTINUE_BIG_EVENT_PCT = -40;
+
+export const MASTER_NYRI_BIG_EVENT_CONTINUE_PCT = -20;
+export const MASTER_NYRI_BIG_EVENT_NON_CONTINUE_PCT = -40;
+
+
 

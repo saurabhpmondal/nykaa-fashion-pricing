@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Nykaa Fashion Pricing Engine</title>
 
-<!-- Google Fonts -->
+<!-- Google Fonts: Manrope (display), DM Sans (UI/body), IBM Plex Mono (tabular numbers) -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Manrope:wght@600;700&display=swap" rel="stylesheet">
 
 <link rel="stylesheet" href="css/reset.css">
 <link rel="stylesheet" href="css/variables.css">
@@ -22,10 +22,10 @@
 <div id="appLoader" class="app-loader-overlay">
   <div class="loader-card">
     <div class="loader-logo-wrap">
-      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
     </div>
-    <div class="loader-title">NYKAA FASHION</div>
-    <div class="loader-subtitle">Pricing Engine & Margin Solver</div>
+    <div class="loader-title">Nykaa Fashion Pricing</div>
+    <div class="loader-subtitle">Preparing catalog and margin rules</div>
     <div class="loader-progress-track">
       <div class="loader-progress-bar"></div>
     </div>
@@ -36,37 +36,40 @@
 <!-- PRICE ENGINE LOADER OVERLAY -->
 <div id="priceEngineLoader" class="app-loader-overlay" style="display: none;">
   <div class="loader-card">
-    <div class="loader-logo-wrap" style="background: linear-gradient(135deg, #2563eb, #1d4ed8); box-shadow: 0 10px 25px rgba(37, 99, 235, 0.4);">
-      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+    <div class="loader-logo-wrap loader-logo-accent">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
     </div>
-    <div class="loader-title">RUNNING PRICE ENGINE</div>
-    <div class="loader-subtitle">Nykaa Fashion Commercials & Margin Solver</div>
+    <div class="loader-title">Calculating Prices</div>
+    <div class="loader-subtitle">Applying marketplace commercials and target margins</div>
     <div class="loader-progress-track">
       <div class="loader-progress-bar"></div>
     </div>
-    <div id="priceLoaderStatusText" class="loader-status">Fetching pricing catalog & formulas...</div>
+    <div id="priceLoaderStatusText" class="loader-status">Processing catalog SKUs...</div>
   </div>
 </div>
 
 <!-- TOP BAR HEADER -->
 <header class="topbar">
   <div class="topbar-brand">
-    <div class="brand-icon">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-    </div>
-    <div class="brand-text">
-      <h1>Nykaa Fashion</h1>
-      <span class="brand-sub">Pricing Engine</span>
-    </div>
+    <span class="brand-wordmark">Nykaa Fashion</span>
   </div>
 
+  <nav class="topbar-nav" aria-label="Main navigation">
+    <button type="button" class="nav-tab active" data-view="viewPricing">
+      <span>Pricing Engine</span>
+    </button>
+    <button type="button" class="nav-tab" data-view="viewMasterPricing">
+      <span>Master Pricing</span>
+    </button>
+    <button type="button" class="nav-tab" data-view="viewCalculator">
+      <span>Margin Calculator</span>
+    </button>
+  </nav>
+
   <div class="topbar-right">
-    <div class="live-status">
-      <span class="status-dot"></span>
-      <span class="status-text" id="liveDataText">Catalog Ready</span>
-    </div>
-    <button id="refreshAllDataBtn" class="btn-refresh-topbar" title="Refresh live data from Google Sheets & reload local cache">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"/></svg>
+    <span class="live-status-text" id="liveDataText">Catalog Ready</span>
+    <button id="refreshAllDataBtn" class="btn-refresh-topbar" title="Refresh live data from Google Sheets and reload cache">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"/></svg>
       <span>Refresh</span>
     </button>
   </div>
@@ -158,21 +161,25 @@
     <!-- SUMMARY & STATUS FILTER BAR -->
     <section class="summary-bar">
       <div class="summary-pills-group">
-        <div class="summary-stat"><span class="summary-stat-label">Total SKUs:</span> <span id="rowCount" class="summary-stat-val">0</span></div>
-        <div class="summary-stat"><span class="summary-stat-label">Showing:</span> <span id="visibleCount" class="summary-stat-val">0</span></div>
-        <div class="summary-divider"></div>
-        <div class="summary-pill-item"><span class="pill-label">Mode:</span> <span id="modeLabel" class="badge badge-info">BAU</span></div>
-        <div class="summary-pill-item"><span id="continuePillLabel" class="pill-label">Continue:</span> <span id="continueDiffLabel" class="badge badge-success">+5%</span></div>
-        <div class="summary-pill-item"><span id="nonContinuePillLabel" class="pill-label">Non-Continue:</span> <span id="nonContinueDiffLabel" class="badge badge-warning">0%</span></div>
-        <div class="summary-pill-item"><span class="pill-label">NYRI:</span> <span id="nyriStatusLabel" class="badge badge-neutral">OFF (Excluded)</span></div>
+        <div class="summary-stat"><span class="summary-stat-label">Total</span> <span id="rowCount" class="summary-stat-val">0</span></div>
+        <span class="summary-sep" aria-hidden="true">·</span>
+        <div class="summary-stat"><span class="summary-stat-label">Showing</span> <span id="visibleCount" class="summary-stat-val">0</span></div>
+        <span class="summary-sep" aria-hidden="true">·</span>
+        <div class="summary-pill-item"><span class="pill-label">Mode</span> <span id="modeLabel" class="summary-meta-val">BAU</span></div>
+        <span class="summary-sep" aria-hidden="true">·</span>
+        <div class="summary-pill-item"><span id="continuePillLabel" class="pill-label">Continue</span> <span id="continueDiffLabel" class="summary-meta-val">+5%</span></div>
+        <span class="summary-sep" aria-hidden="true">·</span>
+        <div class="summary-pill-item"><span id="nonContinuePillLabel" class="pill-label">Non-Continue</span> <span id="nonContinueDiffLabel" class="summary-meta-val">0%</span></div>
+        <span class="summary-sep" aria-hidden="true">·</span>
+        <div class="summary-pill-item"><span class="pill-label">NYRI</span> <span id="nyriStatusLabel" class="summary-meta-val">OFF (Excluded)</span></div>
       </div>
       <div class="summary-filter-right">
-        <label for="statusSelect" class="status-filter-label">ERP Status Filter:</label>
+        <label for="statusSelect" class="status-filter-label">Status</label>
         <div class="status-select-wrap">
           <select id="statusSelect" class="status-filter-select">
             <option value="ALL">All Statuses</option>
           </select>
-          <svg class="select-chevron-sm" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>
+          <svg class="select-chevron-sm" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9l6 6 6-6"/></svg>
         </div>
       </div>
     </section>
@@ -210,6 +217,9 @@
               <th>Payout After CODB</th>
               <th>TP Profit %</th>
               <th>TP Profit ₹</th>
+              <th>BAU SP</th>
+              <th>Event SP</th>
+              <th>Big Event SP</th>
             </tr>
           </thead>
           <tbody id="tableBody"></tbody>
@@ -220,6 +230,207 @@
         <button id="loadMoreBtn" class="btn-primary">Load More</button>
       </div>
     </main>
+  </section>
+
+  <!-- MASTER PRICING -->
+  <section id="viewMasterPricing" class="app-view">
+    <section class="master-rules-banner">
+      <div class="master-rule-card continue">
+        <div class="master-rule-title">Continue <span class="master-rule-sub">(Status = CONTINUE)</span></div>
+        <div class="master-rule-pills" id="masterContinueRulePills">
+          <span class="master-rule-chip"><strong>BAU:</strong> +5%</span>
+          <span class="master-rule-chip"><strong>Event:</strong> -10%</span>
+          <span class="master-rule-chip"><strong>Big Event:</strong> -17%</span>
+        </div>
+      </div>
+      <div class="master-rule-card noncontinue">
+        <div class="master-rule-title">Non-Continue <span class="master-rule-sub">(Any status other than CONTINUE)</span></div>
+        <div class="master-rule-pills" id="masterNonContinueRulePills">
+          <span class="master-rule-chip"><strong>BAU:</strong> -20%</span>
+          <span class="master-rule-chip"><strong>Event:</strong> -30%</span>
+          <span class="master-rule-chip"><strong>Big Event:</strong> -40%</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="master-toolbar-panel">
+      <div class="toolbar-item toolbar-item-search">
+        <label for="masterSearchInput" class="toolbar-label">Search Master Catalog</label>
+        <div class="search-input-wrapper">
+          <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="masterSearchInput" class="toolbar-input" placeholder="Search SKU, ERP SKU, Product Id, Title...">
+        </div>
+      </div>
+
+      <div class="toolbar-item toolbar-item-select">
+        <label for="masterStatusSelect" class="toolbar-label">ERP Status</label>
+        <div class="select-wrapper">
+          <select id="masterStatusSelect" class="toolbar-select">
+            <option value="ALL">All Statuses</option>
+          </select>
+          <svg class="select-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
+      </div>
+
+      <div class="toolbar-item toolbar-item-select">
+        <label for="masterGroupSelect" class="toolbar-label">Pricing Group</label>
+        <div class="select-wrapper">
+          <select id="masterGroupSelect" class="toolbar-select">
+            <option value="ALL">All Groups</option>
+            <option value="CONTINUE">Continue Only</option>
+            <option value="NON-CONTINUE">Non-Continue Only</option>
+          </select>
+          <svg class="select-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
+      </div>
+
+      <div class="toolbar-item toolbar-item-toggle">
+        <label for="masterNyriToggleBtn" class="toolbar-label">NYRI Filter</label>
+        <button id="masterNyriToggleBtn" type="button" class="btn-nyri-toggle" aria-pressed="false" title="Toggle NYRI SKUs in Master Pricing (Excluded by default)">
+          <span class="nyri-toggle-switch">
+            <span class="nyri-toggle-thumb"></span>
+          </span>
+          <span class="nyri-toggle-text" id="masterNyriToggleText">NYRI: OFF</span>
+        </button>
+      </div>
+
+      <div class="toolbar-item toolbar-item-btn">
+        <span class="toolbar-label-spacer" aria-hidden="true">&nbsp;</span>
+        <button id="masterExportBtn" class="btn-generate-prices" title="Download Master Pricing CSV (excludes NYRI unless NYRI filter is ON)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+          <span>Download Master CSV</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="summary-bar">
+      <div class="summary-pills-group">
+        <div class="summary-stat"><span class="summary-stat-label">Total</span> <span id="masterRowCount" class="summary-stat-val">0</span></div>
+        <span class="summary-sep" aria-hidden="true">·</span>
+        <div class="summary-stat"><span class="summary-stat-label">Showing</span> <span id="masterVisibleCount" class="summary-stat-val">0</span></div>
+        <span class="summary-sep" aria-hidden="true">·</span>
+        <div class="summary-pill-item"><span class="pill-label">Scope</span> <span id="masterScopeLabel" class="summary-meta-val">Standard (NYRI Excluded)</span></div>
+        <span class="summary-sep" aria-hidden="true">·</span>
+        <div class="summary-pill-item"><span class="pill-label">Rules</span> <span id="masterRulesLabel" class="summary-meta-val">Cont +5 / -10 / -17 · Non-Cont -20 / -30 / -40</span></div>
+      </div>
+    </section>
+
+    <main class="table-section">
+      <div class="table-wrap">
+        <table id="masterTable">
+          <thead>
+            <tr class="master-group-row">
+              <th colspan="9" class="master-group-head base">SKU Details</th>
+              <th colspan="5" class="master-group-head bau">BAU</th>
+              <th colspan="5" class="master-group-head event">Event</th>
+              <th colspan="5" class="master-group-head bigevent">Big Event</th>
+            </tr>
+            <tr>
+              <th>ERP SKU</th>
+              <th>Channel SKU</th>
+              <th>SKU</th>
+              <th>Product Id</th>
+              <th>Brand</th>
+              <th>Status</th>
+              <th>Group</th>
+              <th>TP</th>
+              <th>MRP</th>
+
+              <th class="master-col-start">Target</th>
+              <th>BAU SP</th>
+              <th>TD%</th>
+              <th>Profit %</th>
+              <th>Profit ₹</th>
+
+              <th class="master-col-start">Target</th>
+              <th>Event SP</th>
+              <th>TD%</th>
+              <th>Profit %</th>
+              <th>Profit ₹</th>
+
+              <th class="master-col-start">Target</th>
+              <th>Big Event SP</th>
+              <th>TD%</th>
+              <th>Profit %</th>
+              <th>Profit ₹</th>
+            </tr>
+          </thead>
+          <tbody id="masterTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="loadmore-wrap">
+        <button id="masterLoadMoreBtn" class="btn-primary">Load More</button>
+      </div>
+    </main>
+  </section>
+
+  <!-- MARGIN CALCULATOR -->
+  <section id="viewCalculator" class="app-view">
+    <div class="simulator-layout">
+      <!-- Left: SKU Search & TP Diff Inputs -->
+      <div class="sim-card calc-input-card">
+        <div class="card-header">
+          <h3>Margin Calculator</h3>
+          <p class="card-desc">Search a Satrani SKU for custom TP Diff calculations, or search a Nyri style to view BAU, Event, and Big Event pricing.</p>
+        </div>
+
+        <div class="sim-form">
+          <div class="sim-input-group calc-search-group">
+            <label for="calcSkuInput">Search SKU</label>
+            <div class="search-input-wrapper">
+              <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="text" id="calcSkuInput" class="toolbar-input calc-sku-input" placeholder="e.g. NYRIX00007560 or SATRA00004661" autocomplete="off">
+            </div>
+            <div id="calcSkuSuggestions" class="calc-suggestions" hidden></div>
+          </div>
+
+          <div id="calcTpDiffGroup" class="sim-input-group">
+            <label for="calcTpDiffInput">TP Diff (%) — Manual Entry</label>
+            <div class="calc-diff-input-wrap">
+              <input type="number" id="calcTpDiffInput" class="calc-diff-input" step="0.5" value="0" placeholder="e.g. -19, -40, 0, 5">
+              <span class="calc-diff-suffix">%</span>
+            </div>
+            <div class="calc-presets" id="calcPresets">
+              <button type="button" class="calc-preset-btn" data-diff="5">+5%</button>
+              <button type="button" class="calc-preset-btn" data-diff="0">0%</button>
+              <button type="button" class="calc-preset-btn" data-diff="-10">-10%</button>
+              <button type="button" class="calc-preset-btn" data-diff="-15">-15%</button>
+              <button type="button" class="calc-preset-btn" data-diff="-19">-19%</button>
+              <button type="button" class="calc-preset-btn" data-diff="-20">-20%</button>
+              <button type="button" class="calc-preset-btn" data-diff="-40">-40%</button>
+            </div>
+          </div>
+
+          <div id="calcNyriModeNotice" class="calc-nyri-notice" hidden>
+            <strong>Nyri Fixed System Pricing</strong>
+            <span>Showing BAU (55% TD), Event (57% TD), and Big Event (Continue -20% / Non-Continue -40%). Manual TP Diff is not applied to Nyri styles.</span>
+          </div>
+
+          <div class="calc-actions">
+            <button type="button" id="calcRunBtn" class="btn-generate-prices calc-run-btn">
+              <span id="calcRunBtnText">Calculate Margin</span>
+            </button>
+            <button type="button" id="calcClearBtn" class="btn-secondary calc-clear-btn">Clear</button>
+          </div>
+        </div>
+
+        <div id="calcSkuMeta" class="calc-sku-meta" hidden></div>
+      </div>
+
+      <!-- Right: Calculation Output -->
+      <div class="sim-card calc-output-card">
+        <div id="calcEmptyState" class="calc-empty-state">
+          <div class="calc-empty-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="12" y2="15"/></svg>
+          </div>
+          <h4>Search a SKU to view pricing</h4>
+          <p>Enter a style like <span class="font-mono font-semibold">NYRIX00007560</span> for its 3 fixed Nyri prices, or any Satrani SKU to run a custom TP Diff calculation.</p>
+        </div>
+
+        <div id="calcResultContent" hidden></div>
+      </div>
+    </div>
   </section>
 
 </div>
@@ -249,7 +460,7 @@
         </div>
         <div class="confirm-item">
           <div class="confirm-label" id="confirmModalNonContinueLabel">Non-Continue TP Diff</div>
-          <div class="confirm-value font-bold" style="color: #9333ea;" id="confirmModalNonContinue">0%</div>
+          <div class="confirm-value font-bold" id="confirmModalNonContinue">0%</div>
         </div>
         <div class="confirm-item">
           <div class="confirm-label">NYRI Filter</div>
@@ -262,16 +473,15 @@
       </div>
 
       <div class="confirm-note">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
         <span id="confirmModalNote">The engine will solve optimal SP, Trade Discounts, GST, marketplace commissions, and post-CODB payouts for each SKU according to these target diffs.</span>
       </div>
     </div>
 
     <div class="modal-footer">
-      <button id="cancelGenerateBtn" class="btn-secondary">Cancel & Reselect</button>
+      <button id="cancelGenerateBtn" class="btn-secondary">Cancel</button>
       <button id="proceedGenerateBtn" class="btn-generate-prices">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 13l4 4L19 7"/></svg>
-        <span>Confirm & Generate</span>
+        <span>Confirm &amp; Generate</span>
       </button>
     </div>
   </div>

@@ -20,7 +20,15 @@ import {
   NYRI_BAU_TD,
   NYRI_EVENT_TD,
   NYRI_BIG_EVENT_CONTINUE_TARGET_PCT,
-  NYRI_BIG_EVENT_NON_CONTINUE_TARGET_PCT
+  NYRI_BIG_EVENT_NON_CONTINUE_TARGET_PCT,
+  MASTER_CONTINUE_BAU_PCT,
+  MASTER_CONTINUE_EVENT_PCT,
+  MASTER_CONTINUE_BIG_EVENT_PCT,
+  MASTER_NON_CONTINUE_BAU_PCT,
+  MASTER_NON_CONTINUE_EVENT_PCT,
+  MASTER_NON_CONTINUE_BIG_EVENT_PCT,
+  MASTER_NYRI_BIG_EVENT_CONTINUE_PCT,
+  MASTER_NYRI_BIG_EVENT_NON_CONTINUE_PCT
 } from "./config.js";
 
 import { num, round2 } from "./utils.js";
@@ -326,6 +334,39 @@ export function computeNyriFromSP(sp, tp, mcp, fixedTd = null) {
   };
 }
 
+export function solveNyriByTpDiff(tp, mcp, tpDiff) {
+  tp = num(tp);
+  mcp = num(mcp);
+  const targetPct = num(tpDiff);
+  const target = tp * (1 + targetPct / 100);
+
+  const A =
+    1 -
+    NYRI_COMMISSION_RATE -
+    (NYRI_COMMISSION_RATE * NYRI_COMMISSION_GST_RATE) -
+    (NYRI_TCS_RATE / (1 + NYRI_GST_RATE));
+
+  let solvedSP = (target + NYRI_DISPATCH_COST) / A;
+
+  if (mcp > 0 && solvedSP > mcp) {
+    solvedSP = mcp;
+  }
+
+  if (solvedSP < 1) {
+    solvedSP = 1;
+  }
+
+  const sp = Math.round(solvedSP);
+  const calc = computeNyriFromSP(sp, tp, mcp, null);
+
+  return {
+    target: round2(target),
+    targetPercent: targetPct,
+    targetRuleLabel: `Manual TP${targetPct >= 0 ? "+" : ""}${targetPct}% (Derived TD%)`,
+    ...calc
+  };
+}
+
 export function solveNyriSP(tp, mcp, mode, status = "") {
   tp = num(tp);
   mcp = num(mcp);
@@ -361,31 +402,66 @@ export function solveNyriSP(tp, mcp, mode, status = "") {
   const targetPct = isContinue
     ? NYRI_BIG_EVENT_CONTINUE_TARGET_PCT
     : NYRI_BIG_EVENT_NON_CONTINUE_TARGET_PCT;
-  const target = tp * (1 + targetPct / 100);
-
-  const A =
-    1 -
-    NYRI_COMMISSION_RATE -
-    (NYRI_COMMISSION_RATE * NYRI_COMMISSION_GST_RATE) -
-    (NYRI_TCS_RATE / (1 + NYRI_GST_RATE));
-
-  let solvedSP = (target + NYRI_DISPATCH_COST) / A;
-
-  if (mcp > 0 && solvedSP > mcp) {
-    solvedSP = mcp;
-  }
-
-  if (solvedSP < 1) {
-    solvedSP = 1;
-  }
-
-  const sp = Math.round(solvedSP);
-  const calc = computeNyriFromSP(sp, tp, mcp, null);
+  const solved = solveNyriByTpDiff(tp, mcp, targetPct);
 
   return {
-    target: round2(target),
-    targetPercent: targetPct,
-    targetRuleLabel: `${isContinue ? "Continue" : "Non-Continue"} TP${targetPct}% (Derived TD%)`,
-    ...calc
+    ...solved,
+    targetRuleLabel: `${isContinue ? "Continue" : "Non-Continue"} TP${targetPct}% (Derived TD%)`
+  };
+}
+
+/* ----------------------------- */
+/* Master Pricing Engine */
+/* ----------------------------- */
+
+export function isContinueStatus(status) {
+  return String(status || "").trim().toUpperCase() === "CONTINUE";
+}
+
+export function solveMasterPricing(tp, mcp, status, isNyri = false) {
+  const isContinue = isContinueStatus(status);
+
+  if (isNyri) {
+    const bau = solveNyriSP(tp, mcp, "BAU", status);
+    const event = solveNyriSP(tp, mcp, "EVENT", status);
+    const bigEventTargetPct = isContinue
+      ? MASTER_NYRI_BIG_EVENT_CONTINUE_PCT
+      : MASTER_NYRI_BIG_EVENT_NON_CONTINUE_PCT;
+    const bigEventSolved = solveNyriByTpDiff(tp, mcp, bigEventTargetPct);
+    const bigEvent = {
+      ...bigEventSolved,
+      targetRuleLabel: `${isContinue ? "Continue" : "Non-Continue"} TP${bigEventTargetPct}% (Derived TD%)`
+    };
+    return {
+      isContinue,
+      groupLabel: isContinue ? "CONTINUE" : "NON-CONTINUE",
+      bauTargetLabel: "TD 55%",
+      eventTargetLabel: "TD 57%",
+      bigEventTargetLabel: `${bigEventTargetPct}%`,
+      bau,
+      event,
+      bigEvent
+    };
+  }
+
+  const bauPct = isContinue ? MASTER_CONTINUE_BAU_PCT : MASTER_NON_CONTINUE_BAU_PCT;
+  const eventPct = isContinue ? MASTER_CONTINUE_EVENT_PCT : MASTER_NON_CONTINUE_EVENT_PCT;
+  const bigPct = isContinue ? MASTER_CONTINUE_BIG_EVENT_PCT : MASTER_NON_CONTINUE_BIG_EVENT_PCT;
+
+  const bau = solveSP(tp, mcp, "BAU", status, String(MASTER_CONTINUE_BAU_PCT), String(MASTER_NON_CONTINUE_BAU_PCT));
+  const event = solveSP(tp, mcp, "EVENT", status, String(MASTER_CONTINUE_EVENT_PCT), String(MASTER_NON_CONTINUE_EVENT_PCT));
+  const bigEvent = solveSP(tp, mcp, "BIG EVENT", status, String(MASTER_CONTINUE_BIG_EVENT_PCT), String(MASTER_NON_CONTINUE_BIG_EVENT_PCT));
+
+  const fmtPct = v => `${v >= 0 ? "+" : ""}${v}%`;
+
+  return {
+    isContinue,
+    groupLabel: isContinue ? "CONTINUE" : "NON-CONTINUE",
+    bauTargetLabel: fmtPct(bauPct),
+    eventTargetLabel: fmtPct(eventPct),
+    bigEventTargetLabel: fmtPct(bigPct),
+    bau,
+    event,
+    bigEvent
   };
 }
